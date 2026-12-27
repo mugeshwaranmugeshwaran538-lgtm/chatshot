@@ -1,0 +1,11 @@
+Flask>=3.0.0
+Werkzeug>=3.0.0
+python-dotenv>=1.0.1
+openai>=1.50.0
+razorpay>=1.4.2
+requests>=2.32.0
+qrcode[pil]>=7.4.2
+Pillow>=10.4.0
+webauthn>=2.1.0
+gunicorn>=22.0.0
+pytest>=8.3.0

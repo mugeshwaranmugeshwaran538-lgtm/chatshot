@@ -388,6 +388,9 @@
     await window.ApiClient.post("/api/auth/logout", {}).catch(() => {});
     state.user = null;
     state.pendingIntent = null;
+    $("register-form").reset();
+    $("login-form").reset();
+    $("tab-login").click();
     setRobotMood("wave", "Signed out safely");
     showAuth();
   });
@@ -1344,6 +1347,14 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  // Legal Notice & Privacy modal
+  const legalModal = $("legal-modal");
+  $("open-legal-modal-btn")?.addEventListener("click", () => legalModal?.classList.remove("hidden"));
+  $("close-legal-modal")?.addEventListener("click", () => legalModal?.classList.add("hidden"));
+  legalModal?.addEventListener("click", (e) => {
+    if (e.target === legalModal) legalModal.classList.add("hidden");
   });
 
   // Boot app

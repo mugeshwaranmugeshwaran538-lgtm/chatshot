@@ -713,6 +713,51 @@
     </div>
   </div>
 
+  <!-- Legal Notice & Privacy Footer (India — Demo / Sandbox Compliance) -->
+  <footer style="position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:18px 16px max(28px,env(safe-area-inset-bottom));text-align:center;color:var(--text-muted);font-size:0.78rem;line-height:1.55;border-top:1px solid rgba(56,189,248,0.16);">
+    <div>
+      <strong>SANDBOX / DEMO NOTICE:</strong> ChatShot is an educational AI payment assistant prototype — <strong>not</strong> an RBI-licensed bank, NBFC, PSP, or official NPCI/UPI app. Never enter your bank UPI PIN, ATM PIN, CVV, or OTP here.
+    </div>
+    <div style="margin-top:6px;">
+      Max limit: ₹20,000/tx • ₹50,000/day • Aadhaar check is <strong>demo format-only</strong> (never stored) • Governed by Indian IT Act, 2000 &amp; DPDP Act, 2023.
+      <button type="button" id="open-legal-modal-btn" style="background:none;border:none;color:var(--neon-cyan);text-decoration:underline;cursor:pointer;font-size:0.78rem;padding:4px 6px;">
+        Legal Notice, Privacy &amp; Terms
+      </button>
+    </div>
+  </footer>
+
+  <!-- Legal Notice, Privacy Policy (DPDP Act 2023) & Terms Modal -->
+  <div id="legal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-card" style="max-width:600px;">
+      <div class="section-header">
+        <h3 class="card-title" id="legal-modal-title">Legal Notice, Privacy &amp; Terms (India)</h3>
+        <button class="btn btn-ghost btn-sm" id="close-legal-modal" aria-label="Close">✕</button>
+      </div>
+      <div style="display:grid;gap:12px;font-size:0.84rem;line-height:1.55;color:var(--text-muted);">
+        <div>
+          <strong style="color:var(--text);">1. Demo / Sandbox Disclaimer</strong><br />
+          ChatShot is an independent technology demonstration and AI assistant prototype. It is <strong>not affiliated with NPCI, RBI, UIDAI, BHIM, Google Pay, PhonePe, Paytm, or any bank</strong>. Transactions run in <strong>Razorpay Sandbox / UPI Intent handoff mode</strong> only.
+        </div>
+        <div>
+          <strong style="color:var(--text);">2. Zero Sensitive Financial / KYC Storage</strong><br />
+          ChatShot <strong>never asks for, transmits, or stores</strong> bank UPI PINs, ATM/MPINs, card numbers, CVVs, or OTPs. The Aadhaar Verify tool performs a local 12-digit Verhoeff format check only — <strong>no real UIDAI e-KYC</strong> is conducted and full Aadhaar numbers are <strong>never stored or logged</strong>.
+        </div>
+        <div>
+          <strong style="color:var(--text);">3. Biometric &amp; AI Safety Notice</strong><br />
+          The pre-payment face/fingerprint animation is a <strong>Demo Animation Only</strong> (no real biometric images or templates are collected). Voice and AI chat commands <strong>never</strong> execute payments automatically; every transfer requires explicit user confirmation and is capped at <strong>₹20,000 per transaction</strong> and <strong>₹50,000 per day</strong>.
+        </div>
+        <div>
+          <strong style="color:var(--text);">4. Privacy Policy (DPDP Act, 2023 — India)</strong><br />
+          Only minimal account data (name, username, optional UPI VPA, salted password/App PIN hash, and demo transaction logs) is stored to operate the app. Microphone/camera access runs solely in your browser with your explicit permission. You may request deletion of your account data via the Grievance Officer below.
+        </div>
+        <div>
+          <strong style="color:var(--text);">5. Terms of Use &amp; IT Act, 2000 Grievance Notice</strong><br />
+          Use this application solely for testing, learning, and lawful purposes under the laws of <strong>India</strong>. No warranty of uninterrupted uptime or financial settlement is provided. For privacy, data deletion, or legal grievances, contact the Grievance Officer at: <span style="color:var(--neon-cyan);">support@chatshot.local</span> <em>(replace with your active email before commercial launch)</em>.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='vendor/three.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
   <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>

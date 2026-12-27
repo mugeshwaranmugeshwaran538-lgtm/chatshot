@@ -51,6 +51,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             "frame-src https://api.razorpay.com https://checkout.razorpay.com; "
             "frame-ancestors 'self'; base-uri 'self'; object-src 'none';",
         )
+        if app.config.get("SESSION_COOKIE_SECURE"):
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=63072000; includeSubDomains"
+            )
         return response
 
     @app.route("/health")

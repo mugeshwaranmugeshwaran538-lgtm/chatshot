@@ -11,6 +11,7 @@ from flask import Blueprint, current_app, g, jsonify, request, session
 from app.config import SUPPORTED_LANGUAGES
 from app.db import get_db
 from app.payment_provider import PaymentGateway
+from app.rate_limit import rate_limit
 from app.security import (
     ValidationError,
     compute_lockout_timestamp,
@@ -86,6 +87,7 @@ def get_me():
 
 
 @auth_bp.route("/register", methods=["POST"])
+@rate_limit("auth_register", max_requests=10, window_seconds=3600)
 def register():
     data = request.get_json(silent=True) or {}
     try:
@@ -149,6 +151,7 @@ def register():
 
 
 @auth_bp.route("/login", methods=["POST"])
+@rate_limit("auth_login", max_requests=15, window_seconds=60)
 def login():
     data = request.get_json(silent=True) or {}
     try:

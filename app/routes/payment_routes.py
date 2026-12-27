@@ -8,11 +8,12 @@ import sqlite3
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from flask import Blueprint, current_app, g, jsonify, request, session
+from flask import Blueprint, current_app, g, jsonify, render_template, request, session
 
 from app.config import LIMIT_EXCEEDED_MESSAGE, MAX_TRANSACTION_AMOUNT_PAISE
 from app.db import get_db
 from app.payment_provider import PaymentGateway, PaymentProviderError
+from app.rate_limit import rate_limit
 from app.security import (
     TransactionLimitError,
     ValidationError,
@@ -133,7 +134,31 @@ def payment_history():
     return jsonify({"transactions": [_serialize_transaction(r) for r in rows]})
 
 
+@payment_bp.route("/receipt/<tx_id>", methods=["GET"])
+@login_required
+def transaction_receipt(tx_id: str):
+    """Return a clean printable HTML/PDF-saveable receipt for the owning user only (IDOR-safe)."""
+    db = get_db()
+    row = db.execute(
+        "SELECT * FROM transactions WHERE tx_id = ? AND user_id = ?",
+        (tx_id.strip(), g.current_user["id"]),
+    ).fetchone()
+    if row is None:
+        return jsonify({"error": "Receipt not found."}), 404
+
+    tx = _serialize_transaction(row)
+    return render_template(
+        "receipt.html",
+        tx=tx,
+        user={
+            "full_name": g.current_user["full_name"],
+            "upi_vpa": g.current_user["upi_vpa"] or "Not set",
+        },
+    )
+
+
 @payment_bp.route("/send/prepare", methods=["POST"])
+@rate_limit("send_prepare", max_requests=20, window_seconds=60)
 @login_required
 def prepare_send_payment():
     """Step 1 of Send Money: validate recipient + ₹20,000 limit and issue preview intent."""
@@ -264,6 +289,7 @@ def cancel_send_intent():
 
 
 @payment_bp.route("/send/confirm", methods=["POST"])
+@rate_limit("send_confirm", max_requests=15, window_seconds=60)
 @login_required
 def confirm_send_payment():
     """Step 2 of Send Money: verify explicit confirmation, step-up auth, idempotency, and limit."""

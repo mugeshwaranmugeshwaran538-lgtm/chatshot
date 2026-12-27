@@ -22,6 +22,7 @@ def app(tmp_path):
             "RAZORPAY_KEY_SECRET": "",
             "RAZORPAY_WEBHOOK_SECRET": "",
             "RAZORPAYX_ACCOUNT_NUMBER": "",
+            "RATELIMIT_ENABLED": False,
         }
     )
     return application

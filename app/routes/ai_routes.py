@@ -8,6 +8,7 @@ from flask import Blueprint, g, jsonify, request
 
 from app.ai_assistant import process_ai_message
 from app.db import get_db
+from app.rate_limit import rate_limit
 from app.security import login_required, reject_upi_pin_fields, utc_now_iso, ValidationError
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/api/ai")
@@ -42,6 +43,7 @@ def get_ai_history():
 
 
 @ai_bp.route("/chat", methods=["POST"])
+@rate_limit("ai_chat", max_requests=25, window_seconds=60)
 @login_required
 def ai_chat():
     data = request.get_json(silent=True) or {}

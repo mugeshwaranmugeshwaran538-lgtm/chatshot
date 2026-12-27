@@ -701,13 +701,14 @@
         <div><strong>Status:</strong> <span class="badge ${statusBadgeClass(tx.status)}">${escapeHtml(tx.status)}</span></div>
         <div><strong>Amount:</strong> ₹${escapeHtml(tx.amount_inr)} to ${escapeHtml(tx.counterparty_name)} (${escapeHtml(tx.counterparty_vpa)})</div>
         <div class="tx-meta" style="margin-top:6px;">${escapeHtml(tx.status_reason)}</div>
-        ${
-          tx.upi_uri && tx.status === "PENDING_PROVIDER"
-            ? `<div style="margin-top:10px;">
-                 <a class="btn btn-primary btn-sm" href="${escapeHtml(tx.upi_uri)}">Open Authorized UPI App to Enter Bank UPI PIN</a>
-               </div>`
-            : ""
-        }
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          ${
+            tx.upi_uri && tx.status === "PENDING_PROVIDER"
+              ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(tx.upi_uri)}">Open Authorized UPI App to Enter Bank UPI PIN</a>`
+              : ""
+          }
+          <a class="btn btn-ghost btn-sm" href="/api/payments/receipt/${encodeURIComponent(tx.tx_id)}" target="_blank" rel="noopener">View / Print Receipt</a>
+        </div>
       `;
 
       if (tx.status === "SUCCESS") {
@@ -1197,6 +1198,9 @@
           <div style="text-align:right;">
             <span class="badge ${statusBadgeClass(tx.status)}">${escapeHtml(tx.status)}</span>
             <div class="tx-meta" style="margin-top:4px;">${escapeHtml(tx.provider)}</div>
+            <div style="margin-top:6px;">
+              <a class="btn btn-ghost btn-sm" href="/api/payments/receipt/${encodeURIComponent(tx.tx_id)}" target="_blank" rel="noopener">Receipt</a>
+            </div>
           </div>
         </div>
       `

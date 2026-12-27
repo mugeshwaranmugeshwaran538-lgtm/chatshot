@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Receipt {{ tx.tx_id }} — ChatShot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background: #040817;
+      color: #f8fafc;
+      padding: 24px 14px;
+      line-height: 1.5;
+    }
+    .receipt {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.25); padding-bottom: 14px; margin-bottom: 18px; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.08em; color: #38bdf8; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .badge-fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .amount { text-align: center; padding: 14px 0 18px; border-bottom: 1px dashed rgba(148, 163, 184, 0.28); margin-bottom: 16px; }
+    .amount .label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; }
+    .amount .val { font-size: 2rem; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 0.88rem; }
+    .row .k { color: #94a3b8; }
+    .row .v { text-align: right; word-break: break-word; font-weight: 600; }
+    .notice { margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; font-size: 0.76rem; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: 10px 18px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: inline-block; }
+    .btn-primary { background: #10b981; color: #04130e; }
+    .btn-ghost { background: rgba(148, 163, 184, 0.16); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.3); }
+    @media print {
+      body { background: #fff; color: #0f172a; padding: 0; }
+      .receipt { background: #fff; border: 1px solid #cbd5e1; box-shadow: none; max-width: 100%; }
+      .brand h1 { color: #0369a1; }
+      .amount .val { color: #0f172a; }
+      .row .k { color: #475569; }
+      .notice { background: #fef3c7; color: #78350f; border-color: #f59e0b; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt">
+    <div class="brand">
+      <div>
+        <h1>CHATSHOT</h1>
+        <div style="font-size:0.75rem;color:#94a3b8;">Transaction Receipt • Sandbox / Demo Record</div>
+      </div>
+      <span class="badge {% if tx.status == 'SUCCESS' %}badge-ok{% elif tx.status in ('FAILED', 'BLOCKED') %}badge-fail{% endif %}">
+        {{ tx.status }}
+      </span>
+    </div>
+
+    <div class="amount">
+      <div class="label">{{ 'Amount Received' if tx.direction == 'RECEIVED' else 'Amount Sent' }}</div>
+      <div class="val">₹{{ tx.amount_inr }}</div>
+    </div>
+
+    <div class="row"><span class="k">Transaction ID</span><span class="v">{{ tx.tx_id }}</span></div>
+    <div class="row"><span class="k">Direction</span><span class="v">{{ tx.direction }}</span></div>
+    <div class="row"><span class="k">Account Holder</span><span class="v">{{ user.full_name }} ({{ user.upi_vpa }})</span></div>
+    <div class="row"><span class="k">Counterparty</span><span class="v">{{ tx.counterparty_name or 'Unknown' }}{% if tx.counterparty_vpa %} ({{ tx.counterparty_vpa }}){% endif %}</span></div>
+    <div class="row"><span class="k">Provider / Mode</span><span class="v">{{ tx.provider }}</span></div>
+    {% if tx.provider_payment_id %}
+    <div class="row"><span class="k">Payment Ref ID</span><span class="v">{{ tx.provider_payment_id }}</span></div>
+    {% endif %}
+    {% if tx.provider_payout_id %}
+    <div class="row"><span class="k">Payout Ref ID</span><span class="v">{{ tx.provider_payout_id }}</span></div>
+    {% endif %}
+    {% if tx.note %}
+    <div class="row"><span class="k">Note</span><span class="v">{{ tx.note }}</span></div>
+    {% endif %}
+    <div class="row"><span class="k">Confirmed Via</span><span class="v">{{ tx.confirmed_via }}</span></div>
+    <div class="row"><span class="k">Timestamp (UTC)</span><span class="v">{{ tx.created_at }}</span></div>
+    {% if tx.status_reason %}
+    <div class="row"><span class="k">Status Details</span><span class="v">{{ tx.status_reason }}</span></div>
+    {% endif %}
+
+    <div class="notice">
+      <strong>SANDBOX / DEMO NOTICE:</strong> This receipt is generated by ChatShot, an educational AI payment assistant prototype. It is not a bank statement or tax invoice issued by an RBI-licensed bank/PSP.
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="print-receipt-btn">Print / Save as PDF</button>
+      <a href="/" class="btn btn-ghost">Back to ChatShot</a>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/receipt.js') }}"></script>
+</body>
+</html>

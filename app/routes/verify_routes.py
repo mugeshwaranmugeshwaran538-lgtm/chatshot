@@ -7,6 +7,7 @@ import re
 import requests
 from flask import Blueprint, jsonify, request
 
+from app.rate_limit import rate_limit
 from app.security import ValidationError, login_required, reject_upi_pin_fields
 
 verify_bp = Blueprint("verify", __name__, url_prefix="/api/verify")
@@ -50,6 +51,7 @@ def _verhoeff_valid(number_str: str) -> bool:
 
 
 @verify_bp.route("/aadhaar", methods=["POST"])
+@rate_limit("verify_aadhaar", max_requests=15, window_seconds=60)
 @login_required
 def verify_aadhaar_demo():
     """Validate 12-digit Aadhaar format + Verhoeff checksum WITHOUT storing or logging it."""
@@ -102,6 +104,7 @@ def verify_aadhaar_demo():
 
 
 @verify_bp.route("/ifsc", methods=["POST"])
+@rate_limit("verify_ifsc", max_requests=20, window_seconds=60)
 @login_required
 def verify_ifsc():
     """Validate RBI IFSC format and look up branch details via Razorpay's public IFSC API."""

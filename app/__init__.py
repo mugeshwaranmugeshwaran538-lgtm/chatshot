@@ -36,6 +36,21 @@ def create_app(test_config: dict | None = None) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy",
+            "camera=(self), microphone=(self), geolocation=(), payment=(self)",
+        )
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' https://checkout.razorpay.com https://unpkg.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: blob:; "
+            "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://ifsc.razorpay.com; "
+            "frame-src https://api.razorpay.com https://checkout.razorpay.com; "
+            "frame-ancestors 'self'; base-uri 'self'; object-src 'none';",
+        )
         return response
 
     @app.route("/health")

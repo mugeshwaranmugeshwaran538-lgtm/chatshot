@@ -41,11 +41,18 @@ class PaymentGateway:
             self.x_account_number = str(
                 config.get("RAZORPAYX_ACCOUNT_NUMBER", "")
             ).strip()
+            allow_live = bool(config.get("ALLOW_LIVE_PAYMENTS", False))
         else:
             self.key_id = config.RAZORPAY_KEY_ID
             self.key_secret = config.RAZORPAY_KEY_SECRET
             self.webhook_secret = config.RAZORPAY_WEBHOOK_SECRET
             self.x_account_number = config.RAZORPAYX_ACCOUNT_NUMBER
+            allow_live = bool(getattr(config, "ALLOW_LIVE_PAYMENTS", False))
+
+        if self.key_id.startswith("rzp_live_") and not allow_live:
+            raise PaymentProviderError(
+                "Live Razorpay keys are blocked in sandbox/demo mode. Use rzp_test_ keys."
+            )
 
     def is_razorpay_configured(self) -> bool:
         return bool(self.key_id and self.key_secret)

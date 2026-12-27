@@ -325,10 +325,25 @@ def confirm_send_payment():
     if not verify_token(intent["confirm_token_hash"], confirm_token):
         return jsonify({"error": "Invalid confirmation token."}), 403
 
-    # 3. Defense-in-depth ₹20,000 limit enforcement
+    # 3. Defense-in-depth ₹20,000 per-transaction & ₹50,000 daily limit enforcement
     amount_paise = int(intent["amount_paise"])
     if amount_paise > MAX_TRANSACTION_AMOUNT_PAISE:
         return jsonify({"error": LIMIT_EXCEEDED_MESSAGE, "blocked": True}), 400
+
+    today_prefix = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    spent_today = db.execute(
+        """
+        SELECT COALESCE(SUM(amount_paise), 0) AS s
+        FROM transactions
+        WHERE user_id = ? AND direction = 'SENT'
+          AND status IN ('SUCCESS', 'PROCESSING', 'PENDING_PROVIDER')
+          AND created_at LIKE ?
+        """,
+        (user["id"], f"{today_prefix}%"),
+    ).fetchone()["s"]
+    max_daily = int(current_app.config.get("MAX_DAILY_AMOUNT_PAISE", 5_000_000))
+    if int(spent_today) + amount_paise > max_daily:
+        return jsonify({"error": "Daily spending limit of ₹50,000 exceeded.", "blocked": True}), 400
 
     # 4. Step-up authentication (App PIN, WebAuthn Biometric, or Account Password)
     confirmed_via = "NONE"

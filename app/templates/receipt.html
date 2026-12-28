@@ -92,6 +92,8 @@
 
     <div class="actions">
       <button type="button" class="btn btn-primary" id="print-receipt-btn">Print / Save as PDF</button>
+      <a href="https://wa.me/?text={{ ('ChatShot Receipt ' ~ tx.tx_id ~ ' | ' ~ tx.direction ~ ' INR ' ~ tx.amount_inr ~ ' | Status: ' ~ tx.status ~ ' | Counterparty: ' ~ (tx.counterparty_name or tx.counterparty_vpa or 'N/A'))|urlencode }}" target="_blank" rel="noopener" class="btn btn-ghost">Share on WhatsApp</a>
+      <a href="sms:?body={{ ('ChatShot Receipt ' ~ tx.tx_id ~ ' - ' ~ tx.direction ~ ' INR ' ~ tx.amount_inr ~ ' (' ~ tx.status ~ ')')|urlencode }}" class="btn btn-ghost">Send via SMS</a>
       <a href="/" class="btn btn-ghost">Back to ChatShot</a>
     </div>
   </div>

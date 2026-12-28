@@ -1353,6 +1353,37 @@
     }
   });
 
+  // Connect Phone QR modal
+  const phoneModal = $("connect-phone-modal");
+  $("connect-phone-btn")?.addEventListener("click", async () => {
+    phoneModal?.classList.remove("hidden");
+    const box = $("connect-phone-qr-box");
+    const urlInput = $("connect-phone-url");
+    const waLink = $("whatsapp-phone-link-btn");
+    try {
+      const data = await window.ApiClient.get("/api/qr/app-link");
+      urlInput.value = data.url;
+      box.innerHTML = `<img src="${escapeHtml(data.qr_data_url)}" alt="ChatShot Phone QR Code" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:6px;" />`;
+      waLink.href = `https://wa.me/?text=${encodeURIComponent("Open ChatShot on your phone: " + data.url)}`;
+    } catch (err) {
+      box.innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+    }
+  });
+  $("close-connect-phone-modal")?.addEventListener("click", () => phoneModal?.classList.add("hidden"));
+  phoneModal?.addEventListener("click", (e) => {
+    if (e.target === phoneModal) phoneModal.classList.add("hidden");
+  });
+  $("copy-phone-link-btn")?.addEventListener("click", async () => {
+    const val = $("connect-phone-url")?.value || window.location.origin;
+    try {
+      await navigator.clipboard.writeText(val);
+      toast("Link Copied", val, "success");
+    } catch (_) {
+      $("connect-phone-url")?.select();
+      toast("Copy Link", "Tap Copy to share the link.", "info");
+    }
+  });
+
   // Legal Notice & Privacy modal
   const legalModal = $("legal-modal");
   $("open-legal-modal-btn")?.addEventListener("click", () => legalModal?.classList.remove("hidden"));

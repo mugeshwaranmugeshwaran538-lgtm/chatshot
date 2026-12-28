@@ -215,3 +215,12 @@ def test_webhook_rejects_amount_mismatch(app, client, monkeypatch):
     )
     assert res.status_code == 400
     assert "mismatch" in res.get_json()["error"].lower()
+
+
+def test_app_link_qr_endpoint(client):
+    register_and_login(client, username="phoneuser", upi_vpa="phone@okaxis")
+    res = client.get("/api/qr/app-link")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["url"].startswith("http")
+    assert data["qr_data_url"].startswith("data:image/png;base64,")

@@ -74,6 +74,24 @@ def get_my_qr():
     )
 
 
+@qr_bp.route("/app-link", methods=["GET"])
+@login_required
+def get_app_link_qr():
+    """Return a scannable QR code for opening this ChatShot web app on a phone or tablet."""
+    base_url = request.url_root.rstrip("/")
+    # Render/Vercel terminate TLS at the proxy; prefer https for non-localhost hosts
+    if base_url.startswith("http://") and not any(
+        h in base_url for h in ("localhost", "127.0.0.1")
+    ):
+        base_url = "https://" + base_url[len("http://"):]
+    return jsonify(
+        {
+            "url": base_url,
+            "qr_data_url": generate_qr_data_url(base_url),
+        }
+    )
+
+
 @qr_bp.route("/parse", methods=["POST"])
 @login_required
 def parse_scanned_qr():
